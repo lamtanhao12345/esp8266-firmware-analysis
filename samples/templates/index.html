@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Công cụ Phân tích Firmware</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #e9ecef;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1a5276;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .upload-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px dashed #3498db;
+            transition: border-color 0.3s;
+        }
+        .upload-section:hover {
+            border-color: #2980b9;
+        }
+        .upload-section label {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #34495e;
+        }
+        .upload-section input[type="file"] {
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        .upload-section input[type="submit"] {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .upload-section input[type="submit"]:hover {
+            background: #2980b9;
+        }
+        .error {
+            color: #c0392b;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .results {
+            margin-top: 40px;
+        }
+        .results h2 {
+            color: #1a5276;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .results h3 {
+            color: #2c3e50;
+            margin-top: 25px;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 14px;
+            border-left: 4px solid #3498db;
+        }
+        .risk-high { color: #c0392b; font-weight: bold; }
+        .risk-low { color: #27ae60; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Công cụ Phân tích Firmware</h1>
+        <form method="post" enctype="multipart/form-data" class="upload-section">
+            <label>Chọn tệp firmware (.bin) để phân tích</label>
+            <input type="file" name="file" accept=".bin" required>
+            <input type="submit" value="Phân tích Firmware">
+        </form>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        {% if filename %}
+            <div class="results">
+                <h2>Kết quả phân tích cho {{ filename }}</h2>
+                
+                <h3>Phân tích Binwalk</h3>
+                {% if binwalk.error %}
+                    <p class="error">{{ binwalk.error }}</p>
+                {% else %}
+                    <h4>Kết quả trích xuất:</h4>
+                    <pre>{{ binwalk.extract }}</pre>
+                    
+                    <h4>Chuỗi (1000 ký tự đầu):</h4>
+                    <pre>{{ binwalk.strings }}</pre>
+                    
+                    <h4>Phân tích Entropy:</h4>
+                    <pre>{{ binwalk.entropy }}</pre>
+                {% endif %}
+                
+                <h3>Kết quả quét YARA</h3>
+                {% if yara_matches %}
+                    {% if yara_matches[0].startswith('Quét YARA thất bại') %}
+                        <p class="error">{{ yara_matches[0] }}</p>
+                    {% else %}
+                        <p>Quy tắc khớp: {{ yara_matches|join(', ') }}</p>
+                        <p>Mức độ rủi ro: <span class="risk-high">Cao (Phát hiện mẫu mã độc)</span></p>
+                    {% endif %}
+                {% else %}
+                    <p>Không phát hiện mẫu mã độc</p>
+                    <p>Mức độ rủi ro: <span class="risk-low">Thấp (Không tìm thấy mẫu khớp)</span></p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

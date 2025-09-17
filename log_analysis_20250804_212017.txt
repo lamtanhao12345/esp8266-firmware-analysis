@@ -1,0 +1,6 @@
+2025-08-04 21:20:17,107 - WARNING -  * Debugger is active!
+2025-08-04 21:20:17,117 - INFO -  * Debugger PIN: 856-329-862
+2025-08-04 21:20:21,429 - INFO - 127.0.0.1 - - [04/Aug/2025 21:20:21] "GET / HTTP/1.1" 200 -
+2025-08-04 21:20:28,062 - INFO - Quét YARA thành công cho file: C:\Users\LAM\AppData\Local\Temp\tmpfwc0c7xc.bin
+2025-08-04 21:20:28,068 - INFO - 127.0.0.1 - - [04/Aug/2025 21:20:28] "POST / HTTP/1.1" 200 -
+2025-08-04 21:21:43,010 - INFO -  * Detected change in 'd:\\THS ANTT\\IOT\\samples\\app.py', reloading
